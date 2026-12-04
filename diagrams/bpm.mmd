@@ -1,0 +1,28 @@
+flowchart TB
+    start([Start: break approaching, student needs a ride])
+    t1a["Select the acting persona<br/>(system-supported: 5.0)"]
+    t1b["Verify profile against the approved-school list<br/>(system-supported: 1.0)"]
+    t2["Search the same-school board<br/>(system-supported: 3.0)"]
+    dec{"Does any same-school trip reach or<br/>pass through the rider's hometown?"}
+    t3["Post a ride request and wait<br/>(system-supported: 2.0)"]
+    wait([Waiting state: request OPEN on the board])
+    offer["Driver offers a seat on the open request<br/>(system-supported: 3.0)"]
+    endNoRide([End: break arrives with no ride found])
+    t4["Request a seat<br/>(system-supported: 3.0)"]
+    t5["Agree a physical pickup spot on campus<br/>(MANUAL)"]
+    t6["Negotiate the gas contribution in chat<br/>(system-supported: 4.0)"]
+    t7["Driver confirms the seat<br/>(system-supported: 4.0)"]
+    decSeat{"Was the last seat taken by another<br/>rider before this confirmation?"}
+    reject["System refuses the confirmation (BR-05),<br/>the match stays PENDING, and the driver is<br/>told the seat is gone (system-supported: 4.0)"]
+    cancelStranded["Either party cancels the stranded<br/>PENDING match (system-supported: 4.0)"]
+    endReject([End: seat lost, rider returns to the board])
+    t8["Rider hands the driver cash at the destination<br/>(MANUAL)"]
+    endOk([End: rider reaches hometown])
+
+    start --> t1a --> t1b --> t2 --> dec
+    dec -- "No" --> t3 --> wait
+    wait -- "a driver offers" --> offer --> t6
+    wait -- "no driver offers before the break" --> endNoRide
+    dec -- "Yes" --> t4 --> t6 --> t7 --> decSeat
+    decSeat -- "Yes (exception)" --> reject --> cancelStranded --> endReject
+    decSeat -- "No" --> t5 --> t8 --> endOk

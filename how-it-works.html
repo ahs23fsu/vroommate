@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vroommate -- How this system works</title>
+  <link rel="stylesheet" href="css/app.css" />
+  <style>
+    .vr-doc table { width:100%; border-collapse:collapse; margin:8px 0; }
+    .vr-doc th, .vr-doc td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; font-size:0.9rem; }
+    .vr-doc th { background:#eef4f7; }
+    .vr-doc figure { margin:14px 0; }
+    .vr-doc img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .vr-doc figcaption { font-size:0.85rem; color:var(--muted); margin-top:4px; }
+    .vr-doc code { background:#eef2f5; padding:1px 4px; border-radius:4px; }
+  </style>
+</head>
+<body>
+  <div id="vr-header"></div>
+  <main class="vr-doc">
+    <h1>How this system works</h1>
+    <p><strong>Vroommate! Rides Home for the Break</strong> &middot;
+       <span class="vr-chip">PROTOTYPE</span> -- no real payments, synthetic data only.</p>
+    <p><strong>Target user:</strong> Car-free undergraduate students who live too far from campus to
+      get home on their own and need an affordable, same-school way to reach their hometown for
+      academic breaks.</p>
+
+    <h2>1. The primary user and what they need</h2>
+    <p>Car-free undergraduate students who live too far from campus to get home on their own and need
+      an affordable, same-school way to reach their hometown for academic breaks. They do not own a
+      car and cannot easily reach a bus or train, so a ride from a verified classmate heading the
+      same direction is the cheapest and safest way home. They need to find that ride quickly, trust
+      the person offering it, and agree a fair gas contribution before the break begins.</p>
+    <p><strong>Secondary stakeholder:</strong> a student-organization trip moderator who reseeds the
+      board at the start of each break cycle and keeps a written note on any disputed match. The
+      moderator does not approve individual profiles -- verification here is an automated rule check
+      against the approved-school list and the submitted ID file. Dispute handling is a manual,
+      off-system activity.</p>
+
+    <h2>2. Value model</h2>
+    <p><strong>Free service -- the system never processes money; gas contributions are cash
+      arrangements between students (BR-07).</strong></p>
+    <ul>
+      <li><strong>Who benefits:</strong> riders get a cheap seat home; drivers cut their fuel cost and
+        do not drive alone.</li>
+      <li><strong>Who bears the cost:</strong> the driver fronts fuel and vehicle wear; the host
+        student organization absorbs near-zero static hosting and the moderator's time.</li>
+      <li><strong>What keeps it going:</strong> the break cycle repeats every term, and same-school
+        verification is what makes students willing to get in a classmate's car.</li>
+    </ul>
+
+    <h2>3. Business process (BPM)</h2>
+    <figure>
+      <img src="assets/diagrams/bpm.svg" alt="Business process model for a rider securing a seat home" />
+      <figcaption>Business process model -- authored as standalone SVG (source in
+        <code>diagrams/bpm.mmd</code>, Mermaid-compatible).</figcaption>
+    </figure>
+    <p>The process starts when a student needs a ride and ends at one of three real end events.
+      <strong>Decision point:</strong> does any same-school trip reach or pass through the rider's
+      hometown? If <em>yes</em>, the rider requests a seat, negotiates, and the driver confirms. If
+      <em>no</em>, the rider posts a request and waits; a driver may then offer a seat (FR-14), or the
+      break arrives with no ride found. <strong>Exception path:</strong> if the last seat is taken
+      between request and confirmation, the system refuses the confirmation (BR-05) and the match
+      stays PENDING until a party cancels it. <strong>Manual tasks</strong> the software never
+      touches: agreeing a campus pickup spot, and handing the driver cash at the destination.</p>
+
+    <h2>4. Data flow diagrams</h2>
+    <figure>
+      <img src="assets/diagrams/context.svg" alt="Context diagram" />
+      <figcaption>Context diagram -- drawn as SVG (source <code>diagrams/context.mmd</code>).</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/diagrams/level0.svg" alt="Level-0 data flow diagram" />
+      <figcaption>Level-0 DFD, seven processes and six data stores -- SVG
+        (source <code>diagrams/level0.mmd</code>).</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/diagrams/level1-search-match.svg" alt="Level-1 DFD exploding Search and Match" />
+      <figcaption>Level-1 DFD -- explode 3.0 Search and Match
+        (source <code>diagrams/level1-search-match.mmd</code>).</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/diagrams/level1-negotiate-confirm.svg" alt="Level-1 DFD exploding Negotiate, Confirm, and Cancel" />
+      <figcaption>Level-1 DFD -- explode 4.0 Negotiate, Confirm, and Cancel
+        (source <code>diagrams/level1-negotiate-confirm.mmd</code>).</figcaption>
+    </figure>
+
+    <h2>5. Data stores</h2>
+    <p>Store names are identical to the six <code>vr_*</code> keys in <code>localStorage</code>.</p>
+    <table>
+      <tr><th>Store</th><th>Purpose</th><th>Key fields</th></tr>
+      <tr><td><code>vr_schools</code> (D1)</td><td>Approved schools and their email domains</td><td>schoolId, name, emailDomain</td></tr>
+      <tr><td><code>vr_users</code> (D2)</td><td>Profiles, role, verification</td><td>userId, displayName, email, schoolId, hometown, role, verificationStatus, idFileName, idOnFile</td></tr>
+      <tr><td><code>vr_listings</code> (D3)</td><td>Trip offers and ride requests</td><td>listingId, posterId, schoolId, type, destinationTown, waypoints, departureDate, seatsTotal, seatsRemaining, suggestedContribution, maxContribution, status</td></tr>
+      <tr><td><code>vr_matches</code> (D4)</td><td>Seat requests and their status</td><td>matchId, tripListingId, requestListingId, riderId, driverId, initiatedBy, status, proposedAmount, agreedAmount, amountSource, travelDate</td></tr>
+      <tr><td><code>vr_messages</code> (D5)</td><td>Negotiation chat</td><td>messageId, matchId, senderId, body, kind, amount, sentAt</td></tr>
+      <tr><td><code>vr_meta</code> (D6)</td><td>Seed version, active persona, reset time</td><td>seedVersion, activeUserId, lastReset</td></tr>
+    </table>
+
+    <h2>6. Requirements</h2>
+    <h3>Functional (FR)</h3>
+    <table>
+      <tr><th>ID</th><th>The system shall ...</th></tr>
+      <tr><td>FR-01</td><td>Let a student create a verified profile; set the new user active.</td></tr>
+      <tr><td>FR-02</td><td>Derive the school from the email domain; reject an unapproved domain citing BR-09.</td></tr>
+      <tr><td>FR-03</td><td>Let a Verified driver post a trip (origin, destination, waypoints, date, seats, suggested $).</td></tr>
+      <tr><td>FR-04</td><td>Let a Verified rider post a ride request.</td></tr>
+      <tr><td>FR-05</td><td>Search and filter a board limited to the user's own school.</td></tr>
+      <tr><td>FR-06</td><td>Label why each listing matches, from the active role's point of view.</td></tr>
+      <tr><td>FR-07</td><td>Let a rider request a seat after an ordered rule check.</td></tr>
+      <tr><td>FR-08</td><td>Let matched parties exchange chat messages and numeric offers.</td></tr>
+      <tr><td>FR-09</td><td>Let only the driver confirm; freeze the amount; decrement the TRIP seat; close both listings.</td></tr>
+      <tr><td>FR-10</td><td>Let either party cancel; restore the seat and reopen listings on a CONFIRMED cancel.</td></tr>
+      <tr><td>FR-11</td><td>Let a user switch role when they hold no open listing or open match.</td></tr>
+      <tr><td>FR-12</td><td>Show a dashboard summary for the active user and their school.</td></tr>
+      <tr><td>FR-13</td><td>Rebuild the seeded synthetic data on demand (clears and rewrites every store).</td></tr>
+      <tr><td>FR-14</td><td>Let a Verified driver offer a seat on an open rider request.</td></tr>
+      <tr><td>FR-15</td><td>Let a grader act as any seeded user without authentication (persona selector).</td></tr>
+      <tr><td>FR-16</td><td>Derive the COMPLETED state at read time from the travel date; never store it.</td></tr>
+    </table>
+    <h3>Non-functional (NFR)</h3>
+    <table>
+      <tr><th>ID</th><th>The system shall ...</th></tr>
+      <tr><td>NFR-01</td><td>Run every function from a <code>file://</code> open and a static host, zero runtime API requests.</td></tr>
+      <tr><td>NFR-02</td><td>Keep all state across a hard refresh and restart (localStorage only).</td></tr>
+      <tr><td>NFR-03</td><td>Become interactive within 1 second of load.</td></tr>
+      <tr><td>NFR-04</td><td>Never store or send the ID image -- filename and a boolean only.</td></tr>
+      <tr><td>NFR-05</td><td>Give every input a label and full keyboard operation.</td></tr>
+      <tr><td>NFR-06</td><td>Show the implemented requirement IDs in a footer on every screen.</td></tr>
+    </table>
+    <h3>Business rules (BR)</h3>
+    <table>
+      <tr><th>ID</th><th>Rule</th></tr>
+      <tr><td>BR-01</td><td>Exactly one active role at a time, rider or driver.</td></tr>
+      <tr><td>BR-02</td><td>No role switch while any open listing or unclosed match exists.</td></tr>
+      <tr><td>BR-03</td><td>See and match only within your own school.</td></tr>
+      <tr><td>BR-04</td><td>A listing is visible only while its poster is Verified, it is OPEN, and (TRIP) a seat remains.</td></tr>
+      <tr><td>BR-05</td><td>A confirmed seat decrements the count; at zero the listing becomes MATCHED.</td></tr>
+      <tr><td>BR-06</td><td>A rider may hold only one confirmed seat per travel date.</td></tr>
+      <tr><td>BR-07</td><td>Amounts are a cash arrangement; the system records but never processes them.</td></tr>
+      <tr><td>BR-08</td><td>You may not request a seat on your own listing.</td></tr>
+      <tr><td>BR-09</td><td>Only approved-school email domains may create a profile or appear on a board.</td></tr>
+    </table>
+    <h3>Constraints (C)</h3>
+    <table>
+      <tr><th>ID</th><th>Constraint</th></tr>
+      <tr><td>C-01</td><td>Browser-only static site; HTML, CSS, vanilla JS in plain <code>&lt;script&gt;</code> tags; no modules, backend, build step, or runtime CDN.</td></tr>
+      <tr><td>C-02</td><td>Zero paid services; free static hosting; public link with no sign-in.</td></tr>
+      <tr><td>C-03</td><td>Synthetic data only; no real identities or payment details; prototype labeled on every screen.</td></tr>
+      <tr><td>C-04</td><td>Built by one undergraduate within a course term using vanilla web technology.</td></tr>
+      <tr><td>C-05</td><td>JavaScript organised as namespaced objects/IIFEs in <code>&lt;script&gt;</code> tags, no import/export.</td></tr>
+    </table>
+
+    <h2>7. Traceability</h2>
+    <table>
+      <tr><th>Requirement</th><th>Screen</th><th>Function</th></tr>
+      <tr><td>FR-01, FR-02, FR-11, FR-15</td><td>profile.html</td><td>F1, F7</td></tr>
+      <tr><td>FR-03, FR-04</td><td>post.html</td><td>F2</td></tr>
+      <tr><td>FR-05, FR-06, FR-07, FR-14</td><td>board.html</td><td>F3, F4</td></tr>
+      <tr><td>FR-08, FR-09, FR-10, FR-16</td><td>matches.html</td><td>F5</td></tr>
+      <tr><td>FR-12</td><td>summary.html</td><td>F6</td></tr>
+      <tr><td>FR-13</td><td>index.html</td><td>Reset (process 7.0)</td></tr>
+    </table>
+
+    <h2>8. What this prototype does not do</h2>
+    <ul>
+      <li><strong>No real authentication.</strong> The persona selector replaces a login; it performs
+        no credential check.</li>
+      <li><strong>No real ID verification.</strong> Verification is an automated check of the email
+        domain and that an image under 5 MB was chosen; the image is never stored.</li>
+      <li><strong>No server-side clock.</strong> The derived COMPLETED state trusts the browser's date.</li>
+      <li><strong>No geocoded route matching.</strong> Pass-through matching relies on typed waypoint
+        towns only.</li>
+      <li><strong>No in-system dispute resolution.</strong> Disputes are a manual, off-system moderator
+        activity.</li>
+      <li><strong>No payment processing.</strong> Gas contributions are recorded for display only.</li>
+      <li><strong>No multi-device sync.</strong> All state is per-browser <code>localStorage</code>.</li>
+    </ul>
+
+    <p><a href="index.html">&larr; Back to the home screen</a></p>
+  </main>
+  <div id="vr-footer"></div>
+
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/model.js"></script>
+  <script src="js/core/seed.js"></script>
+  <script src="js/core/shell.js"></script>
+  <script>
+    VR.seed.seedIfNeeded();
+    VR.shell.mountHeader();
+    VR.shell.mountFooter("vr-footer", ["FR-01 through FR-16", "NFR-01 through NFR-06", "BR-01 through BR-09", "C-01 through C-05"]);
+  </script>
+</body>
+</html>

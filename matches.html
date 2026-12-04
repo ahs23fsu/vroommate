@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vroommate -- Matches &amp; Negotiation</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="vr-header"></div>
+  <main>
+    <h1>Matches &amp; Negotiation</h1>
+    <p class="vr-muted">Chat and offer while a match is open. Only the driver can confirm a seat.
+      Confirming freezes the amount and drops the trip's seat count by one. Either side can cancel
+      while the trip has not yet happened.</p>
+    <div id="vr-matches"></div>
+  </main>
+  <div id="vr-footer"></div>
+
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/model.js"></script>
+  <script src="js/core/seed.js"></script>
+  <script src="js/core/rules.js"></script>
+  <script src="js/core/shell.js"></script>
+  <script src="js/views/matches.js"></script>
+  <script>
+    VR.seed.seedIfNeeded();
+    VR.shell.mountHeader();
+    VR.shell.mountFooter("vr-footer", ["FR-08", "FR-09", "FR-10", "FR-16", "BR-04", "BR-05", "BR-06", "BR-07", "NFR-06"]);
+    VR.views.matches.render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" font-family="system-ui, sans-serif" font-size="11.5">
+  <rect width="980" height="560" fill="#ffffff"/>
+  <style>
+    .start { fill:#cdeccd; stroke:#1f7a4d; stroke-width:1.5; }
+    .end { fill:#f3c9ce; stroke:#b00020; stroke-width:1.5; }
+    .sys { fill:#dcebf2; stroke:#2a6f8e; stroke-width:1.3; }
+    .man { fill:#fff1cc; stroke:#b8902a; stroke-width:1.3; }
+    .dec { fill:#ece2f5; stroke:#6a4a93; stroke-width:1.3; }
+    .t { fill:#1c2733; font-size:10.5px; } .tb { fill:#1c2733; font-size:10.5px; font-weight:700; }
+    .flow { stroke:#5b6b7b; stroke-width:1.2; fill:none; marker-end:url(#ab); }
+    .lbl { fill:#4a5a66; font-size:9.5px; }
+    .tag { fill:#4a5a66; font-size:8.5px; }
+  </style>
+  <defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b7b"/></marker></defs>
+
+  <!-- start -->
+  <ellipse class="start" cx="70" cy="70" rx="58" ry="26"/><text class="t" x="70" y="67" text-anchor="middle">Start: needs</text><text class="t" x="70" y="80" text-anchor="middle">a ride</text>
+
+  <!-- task chain row 1 -->
+  <rect class="sys" x="150" y="48" width="110" height="46" rx="6"/><text class="t" x="205" y="66" text-anchor="middle">Select persona</text><text class="tag" x="205" y="84" text-anchor="middle">system: 5.0</text>
+  <rect class="sys" x="285" y="48" width="110" height="46" rx="6"/><text class="t" x="340" y="66" text-anchor="middle">Verify profile</text><text class="tag" x="340" y="84" text-anchor="middle">system: 1.0</text>
+  <rect class="sys" x="420" y="48" width="110" height="46" rx="6"/><text class="t" x="475" y="66" text-anchor="middle">Search board</text><text class="tag" x="475" y="84" text-anchor="middle">system: 3.0</text>
+
+  <!-- decision -->
+  <polygon class="dec" points="630,70 700,40 770,70 700,100"/><text class="t" x="700" y="68" text-anchor="middle">Trip reaches</text><text class="t" x="700" y="80" text-anchor="middle">hometown?</text>
+
+  <!-- YES branch (down right) -->
+  <rect class="sys" x="645" y="150" width="110" height="46" rx="6"/><text class="t" x="700" y="168" text-anchor="middle">Request seat</text><text class="tag" x="700" y="186" text-anchor="middle">system: 3.0</text>
+  <rect class="sys" x="645" y="230" width="110" height="46" rx="6"/><text class="t" x="700" y="248" text-anchor="middle">Negotiate in chat</text><text class="tag" x="700" y="266" text-anchor="middle">system: 4.0</text>
+  <rect class="sys" x="645" y="310" width="110" height="46" rx="6"/><text class="t" x="700" y="328" text-anchor="middle">Driver confirms</text><text class="tag" x="700" y="346" text-anchor="middle">system: 4.0</text>
+
+  <!-- seat-taken decision -->
+  <polygon class="dec" points="630,420 700,390 770,420 700,450"/><text class="t" x="700" y="418" text-anchor="middle">Last seat</text><text class="t" x="700" y="430" text-anchor="middle">taken?</text>
+
+  <!-- exception path -->
+  <rect class="sys" x="800" y="397" width="150" height="46" rx="6"/><text class="t" x="875" y="413" text-anchor="middle">Refuse confirm (BR-05),</text><text class="t" x="875" y="426" text-anchor="middle">match stays PENDING</text><text class="tag" x="875" y="439" text-anchor="middle">system: 4.0</text>
+  <rect class="sys" x="800" y="470" width="150" height="40" rx="6"/><text class="t" x="875" y="488" text-anchor="middle">Cancel stranded match</text><text class="tag" x="875" y="503" text-anchor="middle">system: 4.0</text>
+  <ellipse class="end" cx="875" cy="540" rx="70" ry="18"/><text class="t" x="875" y="544" text-anchor="middle">End: seat lost</text>
+
+  <!-- NO branch success tail -->
+  <rect class="man" x="470" y="470" width="130" height="40" rx="6"/><text class="t" x="535" y="488" text-anchor="middle">Agree pickup spot</text><text class="tag" x="535" y="503" text-anchor="middle">MANUAL</text>
+  <rect class="man" x="310" y="470" width="130" height="40" rx="6"/><text class="t" x="375" y="488" text-anchor="middle">Hand over cash</text><text class="tag" x="375" y="503" text-anchor="middle">MANUAL</text>
+  <ellipse class="end" cx="150" cy="490" rx="78" ry="20" style="fill:#cdeccd;stroke:#1f7a4d"/><text class="t" x="150" y="494" text-anchor="middle">End: reaches hometown</text>
+
+  <!-- NO branch (rider posts request) -->
+  <rect class="sys" x="470" y="150" width="110" height="46" rx="6"/><text class="t" x="525" y="162" text-anchor="middle">Post request</text><text class="t" x="525" y="175" text-anchor="middle">and wait</text><text class="tag" x="525" y="190" text-anchor="middle">system: 2.0</text>
+  <ellipse class="start" cx="380" cy="235" rx="62" ry="22" style="fill:#f6efd9;stroke:#b8902a"/><text class="t" x="380" y="232" text-anchor="middle">Waiting state:</text><text class="t" x="380" y="245" text-anchor="middle">request OPEN</text>
+  <rect class="sys" x="210" y="150" width="130" height="46" rx="6"/><text class="t" x="275" y="162" text-anchor="middle">Driver offers a</text><text class="t" x="275" y="175" text-anchor="middle">seat (FR-14)</text><text class="tag" x="275" y="190" text-anchor="middle">system: 3.0</text>
+  <ellipse class="end" cx="150" cy="300" rx="70" ry="20"/><text class="t" x="150" y="298" text-anchor="middle">End: no ride</text><text class="t" x="150" y="310" text-anchor="middle">found</text>
+
+  <!-- flows -->
+  <path class="flow" d="M128 70 L 150 70"/>
+  <path class="flow" d="M260 71 L 285 71"/>
+  <path class="flow" d="M395 71 L 420 71"/>
+  <path class="flow" d="M530 71 L 628 71"/>
+  <path class="flow" d="M700 100 L 700 150"/><text class="lbl" x="710" y="128">Yes</text>
+  <path class="flow" d="M630 78 L 580 150"/><text class="lbl" x="590" y="120">No</text>
+  <path class="flow" d="M700 196 L 700 230"/>
+  <path class="flow" d="M700 276 L 700 310"/>
+  <path class="flow" d="M700 356 L 700 390"/>
+  <path class="flow" d="M770 420 L 800 420"/><text class="lbl" x="772" y="412">Yes</text>
+  <path class="flow" d="M875 443 L 875 470"/>
+  <path class="flow" d="M875 510 L 875 522"/>
+  <path class="flow" d="M630 435 L 600 480"/><text class="lbl" x="600" y="460">No</text>
+  <path class="flow" d="M470 490 L 440 490"/>
+  <path class="flow" d="M310 490 L 228 490"/>
+  <!-- NO branch flows -->
+  <path class="flow" d="M525 196 L 440 225"/>
+  <path class="flow" d="M340 230 L 340 173 L 340 173"/><text class="lbl" x="300" y="215">driver offers</text>
+  <path class="flow" d="M340 165 L 275 173"/>
+  <path class="flow" d="M275 196 L 650 240"/><text class="lbl" x="400" y="300">joins negotiate</text>
+  <path class="flow" d="M322 248 L 220 290"/><text class="lbl" x="230" y="268">no offer</text>
+
+  <text x="490" y="556" text-anchor="middle" fill="#5b6b7b" font-size="11">BPM -- blue = system-supported (DFD process), amber = manual, purple = decision. Three end events.</text>
+</svg>

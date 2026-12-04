@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" font-family="system-ui, sans-serif" font-size="13">
+  <rect width="820" height="440" fill="#ffffff"/>
+  <style>
+    .ent { fill:#e8f0f4; stroke:#2a6f8e; stroke-width:1.5; }
+    .proc { fill:#2a6f8e; }
+    .ptext { fill:#ffffff; font-weight:700; }
+    .etext { fill:#1c2733; font-weight:600; }
+    .flow { stroke:#5b6b7b; stroke-width:1.3; fill:none; marker-end:url(#arr); }
+    .lbl { fill:#33434f; font-size:10px; }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b6b7b"/>
+    </marker>
+  </defs>
+
+  <!-- central process -->
+  <circle class="proc" cx="410" cy="220" r="70"/>
+  <text class="ptext" x="410" y="216" text-anchor="middle">Vroommate</text>
+  <text class="ptext" x="410" y="234" text-anchor="middle">System</text>
+
+  <!-- entities -->
+  <rect class="ent" x="40" y="70" width="150" height="46" rx="23"/>
+  <text class="etext" x="115" y="98" text-anchor="middle">Student Rider</text>
+
+  <rect class="ent" x="40" y="324" width="150" height="46" rx="23"/>
+  <text class="etext" x="115" y="352" text-anchor="middle">Student Driver</text>
+
+  <rect class="ent" x="630" y="197" width="150" height="46" rx="23"/>
+  <text class="etext" x="705" y="225" text-anchor="middle">Trip Moderator</text>
+
+  <!-- rider flows -->
+  <path class="flow" d="M180 100 Q 300 120 345 180"/>
+  <text class="lbl" x="214" y="128">requests, searches, chat, persona</text>
+  <path class="flow" d="M345 200 Q 280 150 180 112"/>
+  <text class="lbl" x="206" y="168">board, status, thread, report</text>
+
+  <!-- driver flows -->
+  <path class="flow" d="M180 340 Q 300 320 345 262"/>
+  <text class="lbl" x="214" y="326">listings, offers, confirmations</text>
+  <path class="flow" d="M345 242 Q 280 300 180 352"/>
+  <text class="lbl" x="200" y="300">board, rider requests, status</text>
+
+  <!-- moderator flows -->
+  <path class="flow" d="M628 212 L 482 216"/>
+  <text class="lbl" x="500" y="206">reseed command</text>
+  <path class="flow" d="M482 230 L 628 232"/>
+  <text class="lbl" x="505" y="252">seeded demo board</text>
+
+  <text x="410" y="420" text-anchor="middle" fill="#5b6b7b" font-size="11">Context diagram -- one process, three external entities, no data stores. Dispute notes are off-system (BPM only).</text>
+</svg>

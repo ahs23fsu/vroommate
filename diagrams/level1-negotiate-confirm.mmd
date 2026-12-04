@@ -1,0 +1,37 @@
+flowchart TB
+    InMsg[/"chat message or offer"/]
+    InConf[/"seat confirmation"/]
+    InCancel[/"cancellation request"/]
+    D3[("D3 vr_listings")]
+    D4[("D4 vr_matches")]
+    D5[("D5 vr_messages")]
+    OutStatus[/"match status and remaining seats"/]
+    OutThread[/"chat thread"/]
+
+    P41(("4.1 Record<br/>Chat Message"))
+    P42(("4.2 Record<br/>Offer Amount"))
+    P43(("4.3 Confirm Seat<br/>and Freeze Amount"))
+    P44(("4.4 Decrement Seats<br/>and Update Listing Status"))
+    P45(("4.5 Cancel Match<br/>and Release Seat"))
+
+    InMsg --> P41
+    P41 -- "chat message record" --> D5
+    D5 -- "chat history" --> P41
+    P41 -- "chat thread" --> OutThread
+    InMsg --> P42
+    P42 -- "offer message record" --> D5
+    P42 -- "proposed amount" --> D4
+
+    InConf --> P43
+    D4 -- "PENDING match and proposed amount" --> P43
+    D3 -- "current seat availability (BR-04, BR-05)" --> P43
+    P43 -- "confirmed match with frozen amount" --> D4
+    P43 --> P44
+    P44 -- "seat decrement and listing status" --> D3
+    P44 -- "match status and remaining seats" --> OutStatus
+
+    InCancel --> P45
+    D4 -- "match record" --> P45
+    P45 -- "cancelled match record" --> D4
+    P45 -- "restored seat count and reopened listing status" --> D3
+    P45 -- "match status and remaining seats" --> OutStatus

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vroommate -- Browse &amp; Match</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="vr-header"></div>
+  <main>
+    <h1>Browse &amp; Match</h1>
+    <p class="vr-muted">You only ever see OPEN listings from your own school, posted by the opposite
+      role. Each result is labeled with why it matched.</p>
+    <div id="vr-board">
+      <div class="vr-card" id="vr-controls"></div>
+      <div id="vr-results"></div>
+    </div>
+  </main>
+  <div id="vr-footer"></div>
+
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/model.js"></script>
+  <script src="js/core/seed.js"></script>
+  <script src="js/core/rules.js"></script>
+  <script src="js/core/shell.js"></script>
+  <script src="js/views/board.js"></script>
+  <script>
+    VR.seed.seedIfNeeded();
+    VR.shell.mountHeader();
+    VR.shell.mountFooter("vr-footer", ["FR-05", "FR-06", "FR-07", "FR-14", "BR-03", "BR-04", "BR-06", "BR-08", "BR-09", "NFR-06"]);
+    VR.views.board.render();
+  </script>
+</body>
+</html>

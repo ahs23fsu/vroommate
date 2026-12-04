@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vroommate -- Business Rules Demo</title>
+  <link rel="stylesheet" href="css/app.css" />
+  <style>
+    .vr-rule { margin: 10px 0; }
+    .vr-rule h3 { margin: 0 0 4px; font-size: 1rem; }
+    .vr-line { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; padding: 4px 8px; border-radius: 5px; margin: 3px 0; }
+    .vr-pass { background: #e7f3ec; color: #1f7a4d; }
+    .vr-fail { background: #fde8ea; color: #b00020; }
+  </style>
+</head>
+<body>
+  <div class="vr-banner" role="note">PROTOTYPE -- no real payments, synthetic data only</div>
+  <main>
+    <h1>Business rules, demoed in isolation</h1>
+    <p class="vr-muted">Each of the nine business-rule functions is called with one passing and one
+      failing input. Pure functions, no storage, no DOM inside them -- this proves they work alone.</p>
+    <div id="vr-out"></div>
+  </main>
+
+  <script src="js/core/rules.js"></script>
+  <script>
+    (function () {
+      var R = VR.rules;
+      var out = document.getElementById("vr-out");
+
+      // synthetic fixtures
+      var schools = [
+        { schoolId: "sch_north", emailDomain: "northlake.edu" },
+        { schoolId: "sch_pine", emailDomain: "pinecrest.edu" }
+      ];
+      var riderN = { userId: "u1", role: "RIDER", schoolId: "sch_north", verificationStatus: "Verified" };
+      var driverN = { userId: "u2", role: "DRIVER", schoolId: "sch_north", verificationStatus: "Verified" };
+      var driverP = { userId: "u3", role: "DRIVER", schoolId: "sch_pine", verificationStatus: "Verified" };
+      var openTrip = { listingId: "l1", posterId: "u2", type: "TRIP", status: "OPEN", seatsRemaining: 2 };
+      var fullTrip = { listingId: "l2", posterId: "u2", type: "TRIP", status: "MATCHED", seatsRemaining: 0 };
+
+      var cases = [
+        ["BR-03 sameSchool",
+          function () { return R.sameSchool(riderN, driverN); },
+          function () { return R.sameSchool(riderN, driverP); }],
+        ["BR-01 oneActiveRole",
+          function () { return R.oneActiveRole(riderN, "RIDER"); },
+          function () { return R.oneActiveRole(riderN, "DRIVER"); }],
+        ["BR-02 roleSwitchAllowed",
+          function () { return R.roleSwitchAllowed([], []); },
+          function () { return R.roleSwitchAllowed([openTrip], [], "your Cleveland trip"); }],
+        ["BR-04 listingVisible",
+          function () { return R.listingVisible(openTrip, driverN); },
+          function () { return R.listingVisible(fullTrip, driverN); }],
+        ["BR-05 seatAvailable",
+          function () { return R.seatAvailable(openTrip); },
+          function () { return R.seatAvailable(fullTrip); }],
+        ["BR-06 oneConfirmedSeatPerDate",
+          function () { return R.oneConfirmedSeatPerDate([{ matchId: "m1", travelDate: "2099-01-01" }], "2099-02-02"); },
+          function () { return R.oneConfirmedSeatPerDate([{ matchId: "m1", travelDate: "2099-01-01" }], "2099-01-01"); }],
+        ["BR-07 amountsAreCashOnly",
+          function () { return R.amountsAreCashOnly("PENDING"); },
+          function () { return R.amountsAreCashOnly("CONFIRMED"); }],
+        ["BR-08 notOwnListing",
+          function () { return R.notOwnListing(riderN, openTrip); },
+          function () { return R.notOwnListing(driverN, openTrip); }],
+        ["BR-09 approvedSchool",
+          function () { return R.approvedSchool("northlake.edu", schools); },
+          function () { return R.approvedSchool("notaschool.com", schools); }]
+      ];
+
+      function line(res) {
+        var cls = res.ok ? "vr-pass" : "vr-fail";
+        var txt = "ok:" + res.ok + "  ruleId:" + res.ruleId +
+          (res.message ? "  \u2192 " + res.message : "");
+        return '<div class="vr-line ' + cls + '">' + VR_escape(txt) + "</div>";
+      }
+      function VR_escape(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      var html = "";
+      cases.forEach(function (c) {
+        html += '<div class="vr-rule vr-card"><h3>' + VR_escape(c[0]) + "</h3>";
+        html += line(c[1]());  // passing
+        html += line(c[2]());  // failing
+        html += "</div>";
+      });
+      out.innerHTML = html;
+    })();
+  </script>
+</body>
+</html>

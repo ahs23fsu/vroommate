@@ -1,0 +1,14 @@
+flowchart TB
+    Rider([Student Rider])
+    Driver([Student Driver])
+    Moderator([Trip Moderator])
+    System(("Vroommate System"))
+
+    Rider -- "profile details, ride request, board search criteria, seat request, chat message and offer, cancellation request, role switch request, summary request, persona selection, reseed command" --> System
+    System -- "labeled same-school board, match status and remaining seats, chat thread, rule rejection notice, summary report, seeded demo board" --> Rider
+
+    Driver -- "profile details, trip listing, board search criteria, seat offer, chat message, seat confirmation, cancellation request, role switch request, summary request, persona selection, reseed command" --> System
+    System -- "labeled same-school board, rider requests, match status and remaining seats, chat thread, rule rejection notice, summary report, seeded demo board" --> Driver
+
+    Moderator -- "reseed command" --> System
+    System -- "seeded demo board" --> Moderator

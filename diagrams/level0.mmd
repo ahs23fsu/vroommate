@@ -1,0 +1,98 @@
+flowchart TB
+    Rider([Student Rider])
+    Driver([Student Driver])
+    Moderator([Trip Moderator])
+
+    D1[("D1 vr_schools")]
+    D2[("D2 vr_users")]
+    D3[("D3 vr_listings")]
+    D4[("D4 vr_matches")]
+    D5[("D5 vr_messages")]
+    D6[("D6 vr_meta")]
+
+    P1(("1.0 Register and<br/>Verify Student"))
+    P2(("2.0 Manage<br/>Listings"))
+    P3(("3.0 Search and<br/>Match Listings"))
+    P4(("4.0 Negotiate, Confirm,<br/>and Cancel Seat"))
+    P5(("5.0 Manage Persona<br/>and Role"))
+    P6(("6.0 Generate<br/>Summary Report"))
+    P7(("7.0 Reset<br/>Demo Data"))
+
+    %% 1.0 Register & Verify
+    Rider -- "profile details" --> P1
+    Driver -- "profile details" --> P1
+    D1 -- "approved school domains" --> P1
+    P1 -- "new verified user" --> D2
+    P1 -- "verification result" --> Rider
+    P1 -- "verification result" --> Driver
+
+    %% 2.0 Manage Listings
+    Driver -- "trip listing" --> P2
+    Rider -- "ride request" --> P2
+    D2 -- "poster verification and role" --> P2
+    D6 -- "active persona id" --> P2
+    P2 -- "OPEN listing record" --> D3
+    P2 -- "posted listing confirmation" --> Rider
+    P2 -- "posted listing confirmation" --> Driver
+
+    %% 3.0 Search & Match
+    Rider -- "board search criteria, seat request" --> P3
+    Driver -- "board search criteria, seat offer" --> P3
+    D2 -- "same-school user records" --> P3
+    D3 -- "OPEN eligible listing records" --> P3
+    D6 -- "active persona id" --> P3
+    P3 -- "PENDING match record" --> D4
+    P3 -- "labeled same-school board" --> Rider
+    P3 -- "rider requests" --> Driver
+    P3 -- "rule rejection notice" --> Rider
+
+    %% 4.0 Negotiate, Confirm, Cancel
+    Rider -- "chat message and offer, cancellation request" --> P4
+    Driver -- "chat message, seat confirmation, cancellation request" --> P4
+    D5 -- "chat history" --> P4
+    D6 -- "active persona id" --> P4
+    P4 -- "chat message record" --> D5
+    P4 -- "confirmed match with frozen amount" --> D4
+    P4 -- "cancelled match record" --> D4
+    P4 -- "seat decrement and listing status" --> D3
+    P4 -- "match status and remaining seats" --> Rider
+    P4 -- "match status and remaining seats" --> Driver
+    P4 -- "chat thread" --> Rider
+    P4 -- "chat thread" --> Driver
+
+    %% 5.0 Manage Persona and Role (FR-11 + FR-15)
+    Rider -- "role switch request, persona selection" --> P5
+    Driver -- "role switch request, persona selection" --> P5
+    D2 -- "seeded user records" --> P5
+    D3 -- "open listing records" --> P5
+    D4 -- "open match records" --> P5
+    D6 -- "active persona id" --> P5
+    P5 -- "updated role record" --> D2
+    P5 -- "active persona id" --> D6
+    P5 -- "role change result" --> Rider
+    P5 -- "role change result" --> Driver
+
+    %% 6.0 Summary
+    Rider -- "summary request" --> P6
+    Driver -- "summary request" --> P6
+    D2 -- "user records" --> P6
+    D3 -- "listing records" --> P6
+    D4 -- "match records" --> P6
+    D6 -- "active persona id" --> P6
+    P6 -- "summary report" --> Rider
+    P6 -- "summary report" --> Driver
+
+    %% 7.0 Reset Demo Data (FR-13)
+    Moderator -- "reseed command" --> P7
+    Rider -- "reseed command" --> P7
+    Driver -- "reseed command" --> P7
+    D6 -- "seed version" --> P7
+    P7 -- "reseeded school list" --> D1
+    P7 -- "reseeded user records" --> D2
+    P7 -- "reseeded listing records" --> D3
+    P7 -- "reseeded match records" --> D4
+    P7 -- "reseeded chat records" --> D5
+    P7 -- "cleared active persona and seed version" --> D6
+    P7 -- "seeded demo board" --> Moderator
+    P7 -- "seeded demo board" --> Rider
+    P7 -- "seeded demo board" --> Driver

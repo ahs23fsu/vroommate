@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vroommate -- Dashboard &amp; Summary</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="vr-header"></div>
+  <main>
+    <h1>Dashboard &amp; Summary</h1>
+    <p class="vr-muted">Counts and totals for the active persona and their school. Completed trips
+      are worked out from the travel date, not stored, so a past trip counts as completed
+      automatically.</p>
+    <div id="vr-summary"></div>
+  </main>
+  <div id="vr-footer"></div>
+
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/model.js"></script>
+  <script src="js/core/seed.js"></script>
+  <script src="js/core/rules.js"></script>
+  <script src="js/core/shell.js"></script>
+  <script src="js/views/summary.js"></script>
+  <script>
+    VR.seed.seedIfNeeded();
+    VR.shell.mountHeader();
+    VR.shell.mountFooter("vr-footer", ["FR-12", "FR-16", "NFR-06"]);
+    VR.views.summary.render();
+  </script>
+</body>
+</html>

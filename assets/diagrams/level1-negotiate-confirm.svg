@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 540" font-family="system-ui, sans-serif" font-size="12">
+  <rect width="880" height="540" fill="#ffffff"/>
+  <style>
+    .proc { fill:#2a6f8e; } .ptext { fill:#fff; font-weight:700; font-size:11px; }
+    .store { fill:#eef4ea; stroke:#1f7a4d; stroke-width:1.3; } .stext { fill:#1c2733; font-weight:600; font-size:11px; }
+    .io { fill:#fff4d6; stroke:#b8902a; stroke-width:1.2; } .iotext { fill:#6b4e00; font-weight:600; font-size:10.5px; }
+    .flow { stroke:#8795a2; stroke-width:1.1; fill:none; marker-end:url(#a2); }
+    .lbl { fill:#4a5a66; font-size:9.5px; }
+  </style>
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8795a2"/></marker></defs>
+
+  <!-- inputs -->
+  <rect class="io" x="20" y="60"  width="150" height="30" rx="6"/><text class="iotext" x="95" y="80" text-anchor="middle">chat / offer</text>
+  <rect class="io" x="20" y="250" width="150" height="30" rx="6"/><text class="iotext" x="95" y="270" text-anchor="middle">seat confirmation</text>
+  <rect class="io" x="20" y="430" width="150" height="30" rx="6"/><text class="iotext" x="95" y="450" text-anchor="middle">cancellation request</text>
+
+  <!-- processes -->
+  <circle class="proc" cx="300" cy="75"  r="38"/><text class="ptext" x="300" y="72" text-anchor="middle">4.1 Chat</text><text class="ptext" x="300" y="86" text-anchor="middle">Message</text>
+  <circle class="proc" cx="300" cy="165" r="38"/><text class="ptext" x="300" y="162" text-anchor="middle">4.2 Offer</text><text class="ptext" x="300" y="176" text-anchor="middle">Amount</text>
+  <circle class="proc" cx="300" cy="265" r="38"/><text class="ptext" x="300" y="262" text-anchor="middle">4.3 Confirm</text><text class="ptext" x="300" y="276" text-anchor="middle">Freeze</text>
+  <circle class="proc" cx="470" cy="265" r="38"/><text class="ptext" x="470" y="262" text-anchor="middle">4.4 Decrement</text><text class="ptext" x="470" y="276" text-anchor="middle">Seats</text>
+  <circle class="proc" cx="300" cy="440" r="38"/><text class="ptext" x="300" y="437" text-anchor="middle">4.5 Cancel</text><text class="ptext" x="300" y="451" text-anchor="middle">Release</text>
+
+  <!-- stores -->
+  <rect class="store" x="620" y="40"  width="160" height="30"/><text class="stext" x="628" y="60">D5 vr_messages</text>
+  <rect class="store" x="620" y="245" width="160" height="30"/><text class="stext" x="628" y="265">D4 vr_matches</text>
+  <rect class="store" x="620" y="400" width="160" height="30"/><text class="stext" x="628" y="420">D3 vr_listings</text>
+
+  <!-- outputs -->
+  <rect class="io" x="620" y="150" width="200" height="30" rx="6"/><text class="iotext" x="720" y="170" text-anchor="middle">match status, remaining seats</text>
+  <rect class="io" x="620" y="110" width="160" height="28" rx="6"/><text class="iotext" x="700" y="129" text-anchor="middle">chat thread</text>
+
+  <!-- flows -->
+  <path class="flow" d="M170 75 L 262 75"/>
+  <path class="flow" d="M170 72 L 264 160"/>
+  <path class="flow" d="M338 70 L 620 55"/><text class="lbl" x="420" y="56">chat record</text>
+  <path class="flow" d="M620 55 L 340 72"/><text class="lbl" x="430" y="72">chat history</text>
+  <path class="flow" d="M332 165 L 620 260"/><text class="lbl" x="430" y="200">proposed amount</text>
+  <path class="flow" d="M338 70 L 620 120"/>
+  <path class="flow" d="M170 262 L 262 265"/>
+  <path class="flow" d="M620 262 L 338 263"/><text class="lbl" x="430" y="246">PENDING match</text>
+  <path class="flow" d="M620 408 L 338 272"/><text class="lbl" x="420" y="320">seat check</text>
+  <path class="flow" d="M338 265 L 432 265"/><text class="lbl" x="350" y="258">confirm</text>
+  <path class="flow" d="M470 227 L 630 275"/><text class="lbl" x="500" y="245">confirmed</text>
+  <path class="flow" d="M490 300 L 630 410"/><text class="lbl" x="520" y="360">seat decrement</text>
+  <path class="flow" d="M500 258 L 620 170"/>
+  <path class="flow" d="M170 440 L 262 440"/>
+  <path class="flow" d="M338 435 L 620 275"/><text class="lbl" x="420" y="420">cancelled match</text>
+  <path class="flow" d="M335 450 L 620 420"/><text class="lbl" x="420" y="470">restored seat</text>
+
+  <text x="440" y="525" text-anchor="middle" fill="#5b6b7b" font-size="11">Level-1 DFD -- explode 4.0. Chat/offer/confirm/cancel in; status, thread, seat changes out. Balances with 4.0.</text>
+</svg>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vroommate -- Profile &amp; Verification</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="vr-header"></div>
+  <main>
+    <h1>Profile &amp; Verification</h1>
+
+    <h2>Choose a persona</h2>
+    <div class="vr-card" id="vr-persona-list"></div>
+
+    <h2>Switch role</h2>
+    <div class="vr-card" id="vr-switch"></div>
+
+    <h2>Create a new verified profile</h2>
+    <div class="vr-card">
+      <p class="vr-muted">A profile is verified automatically when the email domain is an approved
+        school and an ID image under 5 MB is selected. The image is never uploaded or stored.</p>
+      <div id="vr-create-msg" role="alert" aria-live="assertive"></div>
+      <form id="vr-create" novalidate>
+        <label for="vr-email">University email</label>
+        <input id="vr-email" name="email" type="email" autocomplete="off"
+               placeholder="you@northlake.edu" />
+
+        <label for="vr-name">Display name</label>
+        <input id="vr-name" name="name" type="text" autocomplete="off" />
+
+        <label for="vr-hometown">Hometown</label>
+        <input id="vr-hometown" name="hometown" type="text" autocomplete="off"
+               placeholder="e.g. Columbus" />
+
+        <label for="vr-role">Role</label>
+        <select id="vr-role" name="role">
+          <option value="RIDER">Rider</option>
+          <option value="DRIVER">Driver</option>
+        </select>
+
+        <label for="vr-id">University ID photo</label>
+        <input id="vr-id" name="id" type="file" accept="image/*" />
+        <div id="vr-id-preview"></div>
+
+        <p></p>
+        <button type="submit">Create verified profile</button>
+      </form>
+    </div>
+  </main>
+  <div id="vr-footer"></div>
+
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/model.js"></script>
+  <script src="js/core/seed.js"></script>
+  <script src="js/core/rules.js"></script>
+  <script src="js/core/shell.js"></script>
+  <script src="js/views/profile.js"></script>
+  <script>
+    VR.seed.seedIfNeeded();
+    VR.shell.mountHeader();
+    VR.shell.mountFooter("vr-footer", ["FR-01", "FR-02", "FR-11", "FR-15", "BR-01", "BR-02", "BR-09", "NFR-04", "NFR-06"]);
+    VR.views.profile.render();
+  </script>
+</body>
+</html>

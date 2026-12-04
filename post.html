@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vroommate -- Post a Listing</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="vr-header"></div>
+  <main>
+    <h1>Post a Listing</h1>
+    <p class="vr-muted">The form you see depends on your active role. Switch roles on the Profile
+      screen; you cannot act as both a rider and a driver at once (BR-01).</p>
+    <div class="vr-card" id="vr-post"></div>
+  </main>
+  <div id="vr-footer"></div>
+
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/model.js"></script>
+  <script src="js/core/seed.js"></script>
+  <script src="js/core/rules.js"></script>
+  <script src="js/core/shell.js"></script>
+  <script src="js/views/post.js"></script>
+  <script>
+    VR.seed.seedIfNeeded();
+    VR.shell.mountHeader();
+    VR.shell.mountFooter("vr-footer", ["FR-03", "FR-04", "BR-01", "NFR-05", "NFR-06"]);
+    VR.views.post.render();
+  </script>
+</body>
+</html>

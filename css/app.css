@@ -1,0 +1,158 @@
+/* Vroommate -- shared styles. Prototype only. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #1c2733;
+  --muted: #5b6b7b;
+  --line: #d4dce4;
+  --brand: #2a6f8e;
+  --brand-ink: #ffffff;
+  --ok: #1f7a4d;
+  --error: #b00020;
+  --error-bg: #fde8ea;
+  --banner-bg: #fff4d6;
+  --banner-ink: #6b4e00;
+  --focus: #1a73e8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+/* Prototype banner -- persistent on every screen */
+.vr-banner {
+  background: var(--banner-bg);
+  color: var(--banner-ink);
+  text-align: center;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e3cf8f;
+  font-size: 0.95rem;
+}
+
+/* Nav bar */
+.vr-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--brand);
+  padding: 8px 12px;
+}
+.vr-nav a {
+  color: var(--brand-ink);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+.vr-nav a:hover { background: rgba(255,255,255,0.18); }
+.vr-nav a[aria-current="page"] { background: rgba(255,255,255,0.3); font-weight: 600; }
+
+/* Persona header */
+.vr-persona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 16px;
+  font-size: 0.95rem;
+}
+.vr-persona .vr-chip {
+  background: #e8f0f4;
+  color: var(--brand);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-weight: 600;
+}
+.vr-persona .vr-role {
+  background: #eef4ea;
+  color: var(--ok);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.vr-persona .vr-none { color: var(--muted); font-style: italic; }
+
+/* Main content */
+main { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 24px 0 8px; }
+
+.vr-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 12px 0;
+}
+
+/* Forms */
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+input, select, textarea {
+  font: inherit;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+}
+input:focus, select:focus, textarea:focus, a:focus, button:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 16px;
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+button.vr-secondary { background: #e2e8ee; color: var(--ink); }
+button.vr-danger { background: var(--error); color: #fff; }
+button:hover { filter: brightness(1.05); }
+
+/* Inline error / notice */
+.vr-error {
+  background: var(--error-bg);
+  color: var(--error);
+  border: 1px solid #f0b5bd;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 8px 0;
+  font-weight: 600;
+}
+.vr-ok {
+  background: #e7f3ec;
+  color: var(--ok);
+  border: 1px solid #aad8bd;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+/* Footer requirement-ID note */
+.vr-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding: 14px 16px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.vr-muted { color: var(--muted); }

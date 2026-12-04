@@ -1,0 +1,29 @@
+flowchart TB
+    InReq[/"board search criteria,<br/>seat request or seat offer"/]
+    D2[("D2 vr_users")]
+    D3[("D3 vr_listings")]
+    D4[("D4 vr_matches")]
+    OutBoard[/"labeled same-school board"/]
+    OutDriver[/"rider requests"/]
+    OutReject[/"rule rejection notice"/]
+
+    P31(("3.1 Apply<br/>Same-School Filter"))
+    P32(("3.2 Match Destination<br/>and Typed Waypoints"))
+    P33(("3.3 Check Seat<br/>Availability"))
+    P34(("3.4 Validate<br/>Requester Eligibility"))
+    P35(("3.5 Create<br/>Pending Match"))
+
+    InReq --> P31
+    D2 -- "active user school and role" --> P31
+    D3 -- "candidate listing records" --> P31
+    P31 -- "same-school listing records" --> P32
+    P32 -- "labeled matches" --> OutBoard
+    P32 -- "labeled rider requests" --> OutDriver
+    P32 -- "selected listing" --> P33
+    D3 -- "current seat availability (BR-04, BR-05)" --> P33
+    P33 -- "seat-available listing" --> P34
+    D2 -- "requester role and verification" --> P34
+    D4 -- "existing match records (BR-06, duplicate check)" --> P34
+    P34 -- "eligible request" --> P35
+    P34 -- "first failing rule" --> OutReject
+    P35 -- "PENDING match record" --> D4

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vroommate! Rides Home for the Break</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="vr-header"></div>
+  <main>
+    <h1>Vroommate! Rides Home for the Break</h1>
+    <p class="vr-muted">
+      A same-school ride board for getting home over academic breaks. Students who do not own a car
+      find a verified classmate heading the same way and split gas, paid in cash off-platform.
+    </p>
+
+    <div id="vr-no-persona"></div>
+
+    <h2>What you can do</h2>
+    <div id="vr-role-cards"></div>
+
+    <h2>Demo data</h2>
+    <div class="vr-card">
+      <p>This prototype is seeded with synthetic data. Use "Reset demo data" to rebuild it from
+      scratch at any time.</p>
+      <p class="vr-muted">Reset is available to whoever is using the prototype; the Trip Moderator is
+      the real-world role that performs it each break cycle.</p>
+      <div id="vr-reset-msg" aria-live="polite"></div>
+      <button id="vr-reset" class="vr-danger" type="button">Reset demo data</button>
+    </div>
+  </main>
+  <div id="vr-footer"></div>
+
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/model.js"></script>
+  <script src="js/core/seed.js"></script>
+  <script src="js/core/shell.js"></script>
+  <script>
+    (function () {
+      // Seed on first load if vr_meta.seedVersion is absent.
+      VR.seed.seedIfNeeded();
+      VR.shell.mountHeader();
+      // Home carries the system-wide NFRs and constraints so every ID lives in a footer (NFR-06);
+      // the end page repeats them in full tables.
+      VR.shell.mountFooter("vr-footer", [
+        "FR-13", "FR-15", "NFR-01", "NFR-02", "NFR-03", "NFR-05", "NFR-06",
+        "C-01", "C-02", "C-03", "C-04", "C-05"
+      ]);
+
+      // Prompt to pick a persona if none is active (FR-15 lives on profile.html).
+      var np = document.getElementById("vr-no-persona");
+      if (!VR.model.getActiveUser()) {
+        np.innerHTML = '<div class="vr-ok">No persona selected. ' +
+          '<a href="profile.html">Choose a persona</a> to act as (this replaces a login).</div>';
+      }
+
+      // Role cards reflect the active persona's current role (H1).
+      renderRoleCards();
+      function renderRoleCards() {
+        var host = document.getElementById("vr-role-cards");
+        var user = VR.model.getActiveUser();
+        var riderActive = user && user.role === "RIDER";
+        var driverActive = user && user.role === "DRIVER";
+        host.innerHTML =
+          card("As a rider", riderActive,
+            "Post a request for your hometown, search the board for a trip that reaches or passes " +
+            "through it, request a seat, and agree a gas contribution in chat.") +
+          card("As a driver", driverActive,
+            "Post a trip with your route and open seats, see riders heading your way, offer a seat, " +
+            "and confirm it. The seat count drops by one each time.");
+      }
+      function card(title, active, body) {
+        var tag = active ? ' <span class="vr-role">your current role</span>' : "";
+        var dim = active ? "" : ' style="opacity:0.7"';
+        return '<div class="vr-card"' + dim + "><strong>" + title + "</strong>" + tag +
+          '<p class="vr-muted">' + body + "</p></div>";
+      }
+
+      // Reset demo data (FR-13 / process 7.0): clear all vr_* stores, reseed,
+      // clear the active persona, return to the persona selector.
+      document.getElementById("vr-reset").addEventListener("click", function () {
+        VR.seed.reset();            // clearAll + rebuild; meta.activeUserId is null after reset
+        var msg = document.getElementById("vr-reset-msg");
+        msg.className = "vr-ok";
+        msg.textContent = "Demo data reset. Active persona cleared -- choose one on the Profile screen.";
+        VR.shell.mountHeader();     // re-render persona header (now shows none)
+        var np2 = document.getElementById("vr-no-persona");
+        np2.innerHTML = '<div class="vr-ok">No persona selected. ' +
+          '<a href="profile.html">Choose a persona</a> to act as (this replaces a login).</div>';
+      });
+    })();
+  </script>
+</body>
+</html>
