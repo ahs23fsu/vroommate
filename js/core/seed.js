@@ -61,7 +61,7 @@
         ["Dayton"], dayOffset(19), 1, 30),
       // Northlake REQUESTs (riders)
       request("lst_n_r1", "usr_n1", "sch_north", "Columbus", dayOffset(12), 40),
-      request("lst_n_r2", "usr_n2", "sch_north", "Springfield", dayOffset(12), 25),
+      reqMatched("lst_n_r2", "usr_n2", "sch_north", "Springfield", dayOffset(12), 25),
       request("lst_n_r3", "usr_n4", "sch_north", "Toledo", dayOffset(26), 30),
       // Pinecrest (must NOT be visible to a Northlake persona -- proves BR-03)
       trip("lst_p_t1", "usr_p1", "sch_pine", "Pinecrest Quad", "Pittsburgh",
@@ -76,7 +76,7 @@
     // The past-dated TRIP behind the COMPLETED demo match: seeded MATCHED, 0 seats,
     // so no listing with a past departure date ever shows on the board.
     var pastTrip = trip("lst_n_tpast", "usr_n5", "sch_north", "Northlake Main Gate",
-      "Cleveland", ["Akron"], dayOffset(-7), 2, 40);
+      "Cleveland", ["Akron"], dayOffset(-7), 1, 40);
     pastTrip.status = "MATCHED";
     pastTrip.seatsRemaining = 0;
     listings.push(pastTrip);
@@ -122,6 +122,61 @@
     S.setCollection(S.KEYS.matches, matches);
     S.setCollection(S.KEYS.messages, messages);
     S.setMeta(meta);
+    validate(); // runs after every seed and every reset (both go through build)
+  }
+
+  // Seed self-check: warns on any rule violation, never mutates, never throws (A3).
+  function validate() {
+    try {
+      var listings = S.getCollection(S.KEYS.listings);
+      var matches = S.getCollection(S.KEYS.matches);
+      var users = S.getCollection(S.KEYS.users);
+      var today = window.VR.model.todayISO();
+      var W = function (m) { if (typeof console !== "undefined") console.warn("Seed.validate: " + m); };
+      var listingById = {}; listings.forEach(function (l) { listingById[l.listingId] = l; });
+      var userIds = {}; users.forEach(function (u) { userIds[u.userId] = 1; });
+      var matchIds = {}; matches.forEach(function (m) { matchIds[m.matchId] = 1; });
+
+      listings.forEach(function (l) {
+        if (l.type !== "TRIP") return;
+        if (!(l.seatsRemaining >= 0 && l.seatsRemaining <= l.seatsTotal))        // (1)
+          W(l.listingId + ": seatsRemaining out of range");
+        if (l.seatsRemaining === 0 && l.status !== "MATCHED")                    // (2) BR-05
+          W(l.listingId + ": 0 seats but status is " + l.status + ", expected MATCHED");
+        if (l.seatsRemaining > 0 && l.status !== "OPEN")                         // (3)
+          W(l.listingId + ": seats remain but status is " + l.status + ", expected OPEN");
+        if (l.status === "OPEN" && l.departureDate < today)                      // (6) FR-03
+          W(l.listingId + ": OPEN with a past departure date");
+        var confirmed = matches.filter(function (m) {
+          return m.tripListingId === l.listingId && m.status === "CONFIRMED";
+        }).length;
+        if ((l.seatsTotal - l.seatsRemaining) !== confirmed)                     // (7)
+          W(l.listingId + ": seats filled (" + (l.seatsTotal - l.seatsRemaining) +
+            ") != CONFIRMED matches (" + confirmed + ")");
+      });
+
+      matches.forEach(function (m) {
+        if (m.status === "CONFIRMED" && m.requestListingId) {                    // (4) FR-09
+          var req = listingById[m.requestListingId];
+          if (req && req.status !== "MATCHED")
+            W(m.matchId + ": CONFIRMED but REQUEST " + m.requestListingId + " is " + req.status);
+        }
+        if (m.status === "PENDING") {                                            // (5)
+          [m.tripListingId, m.requestListingId].forEach(function (id) {
+            if (id && listingById[id] && listingById[id].status !== "OPEN")
+              W(m.matchId + ": PENDING but listing " + id + " is not OPEN");
+          });
+        }
+        var tp = listingById[m.tripListingId];                                   // (8)
+        if (tp && m.travelDate !== tp.departureDate)
+          W(m.matchId + ": travelDate != trip departureDate");
+        [m.tripListingId, m.requestListingId].forEach(function (id) {            // (9)
+          if (id && !listingById[id]) W(m.matchId + ": references missing listing " + id);
+        });
+        if (!userIds[m.riderId]) W(m.matchId + ": missing rider " + m.riderId);
+        if (!userIds[m.driverId]) W(m.matchId + ": missing driver " + m.driverId);
+      });
+    } catch (e) { /* validate never throws */ }
   }
 
   // Seed only if seedVersion is absent.
@@ -194,6 +249,13 @@
     };
   }
 
+  // A REQUEST already satisfied by a CONFIRMED match: FR-09 takes it off the board (MATCHED).
+  function reqMatched(listingId, posterId, schoolId, dest, date, maxContribution) {
+    var r = request(listingId, posterId, schoolId, dest, date, maxContribution);
+    r.status = "MATCHED";
+    return r;
+  }
+
   function match(matchId, tripListingId, requestListingId, riderId, driverId,
                  initiatedBy, status, proposed, agreed, amountSource, travelDate) {
     return {
@@ -229,6 +291,7 @@
     SEED_VERSION: SEED_VERSION,
     seedIfNeeded: seedIfNeeded,
     reset: reset,
-    build: build
+    build: build,
+    validate: validate
   };
 })();
