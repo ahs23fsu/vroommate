@@ -33,115 +33,14 @@
       return;
     }
     var list = myMatches(user);
-    var demoPanel = demoMatchPanel(user);
     if (list.length === 0) {
-      host.innerHTML = demoPanel +
-        '<div class="vr-card">You have no matches yet. Use the demo button above, or request or ' +
-        'offer a seat on the <a href="board.html">board</a>.</div>';
-      wireDemo(user, host);
+      host.innerHTML =
+        '<div class="vr-card">You have no matches yet. Request or offer a seat on the ' +
+        '<a href="board.html">board</a> to start one.</div>';
       return;
     }
-    host.innerHTML = demoPanel + list.map(function (m) { return matchCard(user, m); }).join("");
-    wireDemo(user, host);
+    host.innerHTML = list.map(function (m) { return matchCard(user, m); }).join("");
     wire(user, host);
-  }
-
-  // --- Demo match: one click makes a realistic PENDING match for the active persona ---
-  // Finds an eligible same-school counterpart listing and creates the match through the same
-  // record shape the real request/offer flow uses, then shows it in the thread below.
-  function demoMatchPanel(user) {
-    var cand = findDemoCandidate(user);
-    var body;
-    if (cand) {
-      body = '<p class="vr-muted">See the full match and chat screen in one click. This creates a ' +
-        'pending match for <strong>' + esc(user.displayName) + '</strong> with a same-school ' +
-        (user.role === "RIDER" ? "driver" : "rider") + ', exactly as the board would.</p>' +
-        '<div id="vr-demo-msg" aria-live="polite"></div>' +
-        '<button type="button" id="vr-demo-btn">Create a demo match as ' + esc(user.displayName) + "</button>";
-    } else {
-      body = '<p class="vr-muted">No eligible same-school counterpart is open for ' +
-        esc(user.displayName) + ' right now (they may already be matched with everyone available). ' +
-        'Try another persona, or Reset demo data from Home.</p>';
-    }
-    return '<div class="vr-card" style="border-color:#2a6f8e">' +
-      '<strong>Demo: experience a match</strong>' + body + "</div>";
-  }
-
-  // eligible counterpart: same school, OPEN, opposite role, not self, no existing PENDING with them
-  function findDemoCandidate(user) {
-    var wantType = user.role === "RIDER" ? "TRIP" : "REQUEST";
-    var listings = M.all(S.KEYS.listings);
-    for (var i = 0; i < listings.length; i++) {
-      var l = listings[i];
-      if (l.status !== "OPEN") continue;
-      if (l.type !== wantType) continue;
-      if (l.schoolId !== user.schoolId) continue;
-      if (l.posterId === user.userId) continue;
-      if (wantType === "TRIP" && !(l.seatsRemaining > 0)) continue;
-      var poster = userById(l.posterId);
-      if (!poster || poster.verificationStatus !== "Verified") continue;
-      // skip if a PENDING match already links these two on this trip
-      var dup = M.all(S.KEYS.matches).some(function (m) {
-        return m.status === "PENDING" &&
-          ((m.riderId === user.userId && m.driverId === l.posterId) ||
-           (m.driverId === user.userId && m.riderId === l.posterId));
-      });
-      if (dup) continue;
-      return l;
-    }
-    return null;
-  }
-
-  function wireDemo(user, host) {
-    var b = document.getElementById("vr-demo-btn");
-    if (b) b.addEventListener("click", function () { createDemoMatch(user); });
-  }
-
-  function createDemoMatch(user) {
-    var cand = findDemoCandidate(user);
-    var msg = document.getElementById("vr-demo-msg");
-    if (!cand) { if (msg) { msg.className = "vr-error"; msg.textContent = "No eligible counterpart right now."; } return; }
-
-    var riderId, driverId, tripListingId, requestListingId, travelDate, initiatedBy;
-    if (user.role === "RIDER") {
-      // candidate is a TRIP posted by a driver
-      riderId = user.userId; driverId = cand.posterId;
-      tripListingId = cand.listingId; travelDate = cand.departureDate;
-      initiatedBy = "RIDER";
-      var ownReq = M.all(S.KEYS.listings).filter(function (l) {
-        return l.posterId === user.userId && l.type === "REQUEST" && l.status === "OPEN";
-      })[0];
-      requestListingId = ownReq ? ownReq.listingId : null;
-    } else {
-      // candidate is a REQUEST posted by a rider; driver needs an OPEN trip of their own
-      var ownTrip = M.all(S.KEYS.listings).filter(function (l) {
-        return l.posterId === user.userId && l.type === "TRIP" && l.status === "OPEN" && l.seatsRemaining > 0;
-      })[0];
-      if (!ownTrip) {
-        if (msg) { msg.className = "vr-error";
-          msg.textContent = "Post a trip with an open seat first (as a driver), then try the demo."; }
-        return;
-      }
-      riderId = cand.posterId; driverId = user.userId;
-      tripListingId = ownTrip.listingId; requestListingId = cand.listingId;
-      travelDate = ownTrip.departureDate; initiatedBy = "DRIVER";
-    }
-
-    var matchId = M.genId("mt");
-    M.insert(S.KEYS.matches, {
-      matchId: matchId, tripListingId: tripListingId, requestListingId: requestListingId,
-      riderId: riderId, driverId: driverId, initiatedBy: initiatedBy, status: "PENDING",
-      proposedAmount: null, agreedAmount: null, amountSource: null,
-      travelDate: travelDate, createdAt: new Date().toISOString()
-    });
-    // seed a friendly opening message so the thread is not empty
-    var other = user.userId === riderId ? driverId : riderId;
-    M.insert(S.KEYS.messages, {
-      messageId: M.genId("msg"), matchId: matchId, senderId: other,
-      body: "Hi! Happy to work out a pickup spot and gas money here.", kind: "TEXT",
-      amount: null, sentAt: new Date().toISOString()
-    });
-    render();
   }
 
   function matchCard(user, m) {
@@ -256,6 +155,8 @@
     if (m.status !== "PENDING") return note(matchId, "vr-error", "Only a pending match can be confirmed.");
 
     var trip = listingById(m.tripListingId);
+    if (!trip) return note(matchId, "vr-error",
+      "Blocked by BR-04: the trip for this match no longer exists.");
     // re-check seat availability at confirm time (TOCTOU guard)
     var seat = R.seatAvailable(trip);
     if (!seat.ok) return note(matchId, "vr-error", seat.message);

@@ -19,6 +19,23 @@
     });
   }
 
+  // FR-14: pick the driver's own OPEN TRIP that actually serves this request --
+  // same travel date, and destination or a typed waypoint matching the request's destination.
+  function matchingOwnTrip(user, request) {
+    var dest = norm(request.destinationTown);
+    var trips = ownOpenTrips(user).filter(function (t) {
+      return t.departureDate === request.departureDate;
+    });
+    for (var i = 0; i < trips.length; i++) {
+      if (norm(trips[i].destinationTown) === dest) return trips[i];
+    }
+    for (var j = 0; j < trips.length; j++) {
+      var w = (trips[j].waypoints || []).map(norm);
+      if (w.indexOf(dest) !== -1) return trips[j];
+    }
+    return null;
+  }
+
   // ---- FR-05 eligibility: same school, OPEN, poster Verified, opposite role; TRIP needs a seat ----
   function eligible(user) {
     var oppositeType = user.role === "RIDER" ? "TRIP" : "REQUEST"; // rider sees trips, driver sees requests
@@ -43,9 +60,10 @@
       return { text: "Other destination", isMatch: false };
     }
     // driver viewing a REQUEST: match against the driver's own open trips
-    var trips = ownOpenTrips(user);
+    var allTrips = ownOpenTrips(user);
+    if (allTrips.length === 0) return { text: "No trip posted yet", isMatch: true, noTrip: true };
+    var trips = allTrips.filter(function (t) { return t.departureDate === listing.departureDate; });
     var dest = norm(listing.destinationTown);
-    if (trips.length === 0) return { text: "No trip posted yet", isMatch: true, noTrip: true };
     for (var i = 0; i < trips.length; i++) {
       if (norm(trips[i].destinationTown) === dest) return { text: "Direct to " + listing.destinationTown + " on your trip", isMatch: true };
     }
@@ -255,8 +273,15 @@
       return showActMsg(trip.listingId, "vr-error", "You already have a pending request on this trip.");
     }
 
+    // FR-07: link only a REQUEST this trip actually serves -- same date, and the trip's
+    // destination or a typed waypoint equals the request's destination. Otherwise null,
+    // so confirming never closes an unrelated request listing.
+    var tripWaypoints = (trip.waypoints || []).map(norm);
     var ownRequest = M.all(S.KEYS.listings).filter(function (l) {
-      return l.posterId === user.userId && l.type === "REQUEST" && l.status === "OPEN";
+      if (l.posterId !== user.userId || l.type !== "REQUEST" || l.status !== "OPEN") return false;
+      if (l.departureDate !== trip.departureDate) return false;
+      var d = norm(l.destinationTown);
+      return d === norm(trip.destinationTown) || tripWaypoints.indexOf(d) !== -1;
     })[0];
 
     M.insert(S.KEYS.matches, {
@@ -273,6 +298,7 @@
       travelDate: trip.departureDate,
       createdAt: new Date().toISOString()
     });
+    renderList(user);
     showActMsg(trip.listingId, "vr-ok", "Seat requested. Open the Matches screen to negotiate.");
   }
 
@@ -286,11 +312,16 @@
     r = R.notOwnListing(user, request);
     if (!r.ok) return showActMsg(request.listingId, "vr-error", r.message);
     // driver must hold an OPEN TRIP with a seat (FR-14 fourth check)
-    var trips = ownOpenTrips(user);
-    if (trips.length === 0) {
-      return showActMsg(request.listingId, "vr-error", "Post a trip with an open seat before offering one.");
+    if (ownOpenTrips(user).length === 0) {
+      return showActMsg(request.listingId, "vr-error",
+        "Post a trip with an open seat before offering one.");
     }
-    var trip = trips[0];
+    var trip = matchingOwnTrip(user, request);
+    if (!trip) {
+      return showActMsg(request.listingId, "vr-error",
+        "None of your open trips travels to " + request.destinationTown +
+        " on " + request.departureDate + ". Post or adjust a trip that serves this request.");
+    }
     // BR-06 against the RIDER on the request's travel date
     r = R.oneConfirmedSeatPerDate(openConfirmedFor(request.posterId), request.departureDate);
     if (!r.ok) return showActMsg(request.listingId, "vr-error", r.message);
@@ -312,7 +343,8 @@
       travelDate: trip.departureDate,
       createdAt: new Date().toISOString()
     });
-    showActMsg(request.listingId, "vr-ok", "Seat offered to " + esc(rider ? rider.displayName : "rider") +
+    renderList(user);
+    showActMsg(request.listingId, "vr-ok", "Seat offered to " + (rider ? rider.displayName : "rider") +
       ". Open the Matches screen to negotiate.");
   }
 
